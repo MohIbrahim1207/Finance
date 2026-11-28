@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: vendor-leakage-intelligence
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    healthCheckPath: /health
+    envVars:
+      - key: APP_NAME
+        value: Vendor Leakage Intelligence
+      - key: API_PREFIX
+        value: /api
+      - key: DB_PATH
+        value: /var/data/vendor_leakage.db
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false

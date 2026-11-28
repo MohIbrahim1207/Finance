@@ -1,0 +1,90 @@
+:root {
+  --bg: #f4f1ea;
+  --panel: #fffdfa;
+  --ink: #1f1f1f;
+  --accent: #004e64;
+  --accent-2: #00a5cf;
+  --border: #d7cec2;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: radial-gradient(circle at 0% 0%, #e9dfd4 0%, var(--bg) 50%, #f6f2ec 100%);
+}
+
+.shell {
+  width: min(1100px, 92vw);
+  margin: 2rem auto;
+  display: grid;
+  gap: 1rem;
+}
+
+.hero {
+  background: linear-gradient(125deg, var(--accent), #16697a);
+  color: white;
+  border-radius: 16px;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+}
+
+.hero h1 {
+  margin: 0;
+  font-size: 1.8rem;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem;
+}
+
+form {
+  display: grid;
+  gap: 0.5rem;
+}
+
+input,
+select,
+button {
+  font: inherit;
+  padding: 0.6rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid #b8aea2;
+}
+
+button {
+  background: var(--accent-2);
+  color: white;
+  border: none;
+  cursor: pointer;
+  width: fit-content;
+}
+
+pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  background: #f8f5f1;
+  border: 1px dashed #ccbfae;
+  border-radius: 8px;
+  padding: 0.8rem;
+  max-height: 420px;
+  overflow: auto;
+}
+
+@media (max-width: 768px) {
+  .shell {
+    width: 94vw;
+    margin: 1rem auto;
+  }
+
+  .hero h1 {
+    font-size: 1.45rem;
+  }
+}

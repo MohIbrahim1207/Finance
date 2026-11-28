@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ app_name }}</title>
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <main class="shell">
+    <section class="hero">
+      <h1>{{ app_name }}</h1>
+      <p>Upload a real invoice document and run discrepancy intelligence checks in one pass.</p>
+    </section>
+
+    <section class="panel">
+      <form id="process-form">
+        <label>Invoice File</label>
+        <input type="file" id="file" name="file" accept=".pdf,.png,.jpg,.jpeg,.webp,.tif,.tiff" required />
+
+        <label>Provider</label>
+        <select id="provider" name="provider">
+          <option value="OpenAI">OpenAI</option>
+          <option value="Anthropic">Anthropic</option>
+        </select>
+
+        <label>Model Name</label>
+        <input type="text" id="model_name" name="model_name" value="gpt-4.1" />
+
+        <label>Min Confidence</label>
+        <input type="number" step="0.01" min="0" max="1" id="min_confidence" name="min_confidence" value="0.95" />
+
+        <button type="submit">Run Audit</button>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Audit Result</h2>
+      <pre id="result">No run yet.</pre>
+    </section>
+
+    <section class="panel">
+      <h2>Portfolio Snapshot</h2>
+      <button id="refresh-dashboard" type="button">Refresh Dashboard</button>
+      <pre id="dashboard">Not loaded.</pre>
+    </section>
+
+    <section class="panel">
+      <h2>Public Data Ingestion</h2>
+      <form id="ingest-form">
+        <label>Source Name</label>
+        <input type="text" id="source_name" name="source_name" placeholder="data-gov-procurement" required />
+
+        <label>Source URL</label>
+        <input type="url" id="source_url" name="source_url" placeholder="https://..." required />
+
+        <button type="submit">Ingest Source</button>
+      </form>
+      <pre id="ingest-result">No ingestion yet.</pre>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("process-form");
+    const ingestForm = document.getElementById("ingest-form");
+    const result = document.getElementById("result");
+    const dashboard = document.getElementById("dashboard");
+    const refresh = document.getElementById("refresh-dashboard");
+    const ingestResult = document.getElementById("ingest-result");
+
+    async function parseResponse(response) {
+      const text = await response.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { error: text || "Unknown server response" };
+      }
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      result.textContent = "Processing...";
+      try {
+        const payload = new FormData(form);
+        const response = await fetch("/api/process", { method: "POST", body: payload });
+        const data = await parseResponse(response);
+        if (!response.ok) {
+          result.textContent = JSON.stringify(data, null, 2);
+          return;
+        }
+        result.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        result.textContent = String(error);
+      }
+    });
+
+    refresh.addEventListener("click", async () => {
+      dashboard.textContent = "Loading...";
+      try {
+        const response = await fetch("/api/dashboard");
+        const data = await parseResponse(response);
+        dashboard.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        dashboard.textContent = String(error);
+      }
+    });
+
+    ingestForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      ingestResult.textContent = "Ingesting...";
+      try {
+        const payload = new FormData(ingestForm);
+        const response = await fetch("/api/ingest/public", { method: "POST", body: payload });
+        const data = await parseResponse(response);
+        ingestResult.textContent = JSON.stringify(data, null, 2);
+      } catch (error) {
+        ingestResult.textContent = String(error);
+      }
+    });
+  </script>
+</body>
+</html>
